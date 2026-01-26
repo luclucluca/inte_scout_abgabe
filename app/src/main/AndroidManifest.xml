@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.InteScout">
         <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+        <activity
             android:name=".TargetActivity"
             android:exported="false" />
         <activity
