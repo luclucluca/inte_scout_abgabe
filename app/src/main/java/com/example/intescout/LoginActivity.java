@@ -21,8 +21,6 @@ public class LoginActivity extends AppCompatActivity {
         button.setOnClickListener(view->{
             var intent = new Intent(this, SearchActivity.class);
             startActivity(intent);
-
         });
-
     }
 }
