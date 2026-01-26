@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">InteScout</string>
+    <string name="legi_kartennummer_hint">Legi Kartennummer</string>
+    <string name="legi_kartennummer">Legi Kartennummer</string>
 </resources>
