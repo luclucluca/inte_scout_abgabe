@@ -1,5 +1,8 @@
 package com.example.intescout.activity;
 
+import com.example.intescout.CreateIntellectualActivity;
+import com.example.intescout.CreateUserActivity;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.EditText;
@@ -36,6 +39,23 @@ public class SearchActivity extends AppCompatActivity {
             Toast.makeText(this, "Logged in as: " + studentId, Toast.LENGTH_SHORT).show();
         }
 
+        // Initialize top-right buttons
+        ImageButton settingsButton = findViewById(R.id.settingsButton);
+        ImageButton userProfileButton = findViewById(R.id.userProfileButton);
+
+        // Settings button -> Create Akademiker (Intellectual)
+        settingsButton.setOnClickListener(view -> {
+            Intent intent = new Intent(SearchActivity.this, CreateIntellectualActivity.class);
+            startActivity(intent);
+        });
+
+        // User Profile button -> Create User
+        userProfileButton.setOnClickListener(view -> {
+            Intent intent = new Intent(SearchActivity.this, CreateUserActivity.class);
+            startActivity(intent);
+        });
+
+        // Existing search functionality
         var editText = (EditText) findViewById(R.id.editTextText);
         var button = (ImageButton) findViewById(R.id.searchButton);
         button.setOnClickListener(view->{
