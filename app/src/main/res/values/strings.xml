@@ -20,6 +20,7 @@
     <string name="bibliothek_management">Akademiker Verwalten</string>
     <string name="search_akademiker">Search Akademiker...</string>
     <string name="search">Search</string>
-    <string name="create_new_akademiker">Create New Akademiker</string>
 
+    <!-- Settings -->
+    <string name="settings">Settings</string>
 </resources>
