@@ -1,8 +1,5 @@
 package com.example.intescout.activity;
 
-import com.example.intescout.CreateIntellectualActivity;
-import com.example.intescout.CreateUserActivity;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.EditText;
@@ -11,6 +8,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.intescout.AdminActivity;
+import com.example.intescout.BibliothekActivity;
 import com.example.intescout.R;
 import com.example.intescout.network.RestCallback;
 import com.example.intescout.network.RestClient;
@@ -43,15 +42,15 @@ public class SearchActivity extends AppCompatActivity {
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton userProfileButton = findViewById(R.id.userProfileButton);
 
-        // Settings button -> Create Akademiker (Intellectual)
+        // Settings button -> AdminActivity
         settingsButton.setOnClickListener(view -> {
-            Intent intent = new Intent(SearchActivity.this, CreateIntellectualActivity.class);
+            Intent intent = new Intent(SearchActivity.this, AdminActivity.class);
             startActivity(intent);
         });
 
-        // User Profile button -> Create User
+        // User Profile button -> BibliothekActivity
         userProfileButton.setOnClickListener(view -> {
-            Intent intent = new Intent(SearchActivity.this, CreateUserActivity.class);
+            Intent intent = new Intent(SearchActivity.this, BibliothekActivity.class);
             startActivity(intent);
         });
 
