@@ -11,32 +11,33 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.InteScout">
-
-        <!-- Detail page — REQUIRED or clicking items will crash -->
+        <activity
+            android:name=".BibliothekActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CreateUserActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false" /> <!-- Detail page — REQUIRED or clicking items will crash -->
         <activity
             android:name=".DetailActivity"
-            android:exported="false" />
-
-        <!-- Results screen -->
+            android:exported="false" /> <!-- Results screen -->
         <activity
             android:name=".ResultActivity"
-            android:exported="false" />
-
-        <!-- Search screen -->
+            android:exported="false" /> <!-- Search screen -->
         <activity
             android:name=".SearchActivity"
-            android:exported="false" />
-
-        <!-- Login (launcher) -->
+            android:exported="false" /> <!-- Login (launcher) -->
         <activity
             android:name=".LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
     </application>
 
 </manifest>

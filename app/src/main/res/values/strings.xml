@@ -3,4 +3,23 @@
     <string name="legi_kartennummer_hint">Legi Kartennummer</string>
     <string name="legi_kartennummer">Legi Kartennummer</string>
     <string name="born">Born</string>
+    <string name="create_new_user">Create New User</string>
+    <string name="legi_id">Legi ID</string>
+    <string name="enter_legi_id">Enter Legi ID</string>
+    <string name="user_type">User Type</string>
+    <string name="regular_user">Regular User</string>
+    <string name="biblio_mitarbeitende">Bibliotheks Mitarbeitende</string>
+    <string name="admin">Admin</string>
+    <string name="password">Password</string>
+    <string name="enter_password">Enter password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="confirm_password_hint">Confirm password</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Bibliothek Activity Strings -->
+    <string name="bibliothek_management">Akademiker Verwalten</string>
+    <string name="search_akademiker">Search Akademiker...</string>
+    <string name="search">Search</string>
+    <string name="create_new_akademiker">Create New Akademiker</string>
+
 </resources>
