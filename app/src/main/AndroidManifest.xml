@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
@@ -18,23 +17,26 @@
         <!-- Detail page — REQUIRED or clicking items will crash -->
         <activity
             android:name=".activity.DetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".BibliothekActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CreateUserActivity"
             android:exported="false" />
 
         <!-- Results screen -->
         <activity
             android:name=".activity.ResultActivity"
-            android:name=".CreateUserActivity"
             android:exported="false" />
+
         <activity
             android:name=".AdminActivity"
-            android:exported="false" /> <!-- Detail page — REQUIRED or clicking items will crash -->
-        <activity
-            android:name=".DetailActivity"
-            android:exported="false" /> <!-- Results screen -->
-        <activity
-            android:name=".ResultActivity"
-            android:exported="false" /> <!-- Search screen -->
+            android:exported="false" />
+
+        <!-- Search screen -->
         <activity
             android:name=".activity.SearchActivity"
             android:exported="false" />
