@@ -1,10 +1,12 @@
-package com.example.intescout;
+package com.example.intescout.activity;
 
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.intescout.R;
 
 public class DetailActivity extends AppCompatActivity {
 

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".LoginActivity">
+    tools:context=".activity.LoginActivity">
 
     <ImageView
         android:id="@+id/logoImage"
@@ -40,7 +40,7 @@
         android:background="@drawable/edittext_border"
         android:ems="10"
         android:hint="@string/legi_kartennummer"
-        android:inputType="number"
+        android:inputType="text|textNoSuggestions"
         android:padding="12dp"
         app:layout_constraintBottom_toTopOf="@+id/loginbutton"
         app:layout_constraintEnd_toEndOf="parent"

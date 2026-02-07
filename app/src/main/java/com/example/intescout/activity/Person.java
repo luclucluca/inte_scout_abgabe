@@ -1,4 +1,4 @@
-package com.example.intescout;
+package com.example.intescout.activity;
 
 import java.io.Serializable;
 

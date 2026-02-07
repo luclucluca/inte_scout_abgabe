@@ -1,4 +1,4 @@
-package com.example.intescout;
+package com.example.intescout.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -7,6 +7,8 @@ import android.widget.ImageButton;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.intescout.R;
 
 import java.util.ArrayList;
 import java.util.List;

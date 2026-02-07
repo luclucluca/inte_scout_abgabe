@@ -1,4 +1,4 @@
-package com.example.intescout;
+package com.example.intescout.activity;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -7,6 +7,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.intescout.R;
 
 import java.util.List;
 
