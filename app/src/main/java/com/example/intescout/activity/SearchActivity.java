@@ -1,6 +1,7 @@
 package com.example.intescout.activity;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -26,6 +27,8 @@ import okhttp3.Call;
 public class SearchActivity extends AppCompatActivity {
 
     private Call searchCall;
+    private static final String PREFS = "inte_scout_prefs";
+    private static final String PREF_IS_EMPLOYEE = "is_employee";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +44,17 @@ public class SearchActivity extends AppCompatActivity {
         // Initialize top-right buttons
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton userProfileButton = findViewById(R.id.userProfileButton);
+
+        // Show these buttons only if an employee is logged in
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        boolean isEmployee = prefs.getBoolean(PREF_IS_EMPLOYEE, false);
+        if (!isEmployee) {
+            settingsButton.setVisibility(ImageButton.GONE);
+            userProfileButton.setVisibility(ImageButton.GONE);
+        } else {
+            settingsButton.setVisibility(ImageButton.VISIBLE);
+            userProfileButton.setVisibility(ImageButton.VISIBLE);
+        }
 
         // Settings button -> AdminActivity
         settingsButton.setOnClickListener(view -> {

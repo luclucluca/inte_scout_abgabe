@@ -15,6 +15,7 @@
     <string name="confirm_password">Confirm Password</string>
     <string name="confirm_password_hint">Confirm password</string>
     <string name="cancel">Cancel</string>
+    <string name="username">Username</string>
 
     <!-- Bibliothek Activity Strings -->
     <string name="bibliothek_management">Akademiker Verwalten</string>

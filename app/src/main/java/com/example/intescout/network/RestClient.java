@@ -74,15 +74,16 @@ public class RestClient {
             @Override
             public void onResponse(Call call, Response response) throws IOException {
                 try {
-                    if (!response.isSuccessful()) {
-                        callback.onError(new IOException("HTTP " + response.code() + ": " + response.message()));
-                        return;
-                    }
-
                     String body = response.body() != null ? response.body().string() : "";
 
                     // Debug log the response body to help troubleshooting parsing issues
                     Log.d("RestClient", "GET " + buildUrl(path) + " -> " + body);
+
+                    if (!response.isSuccessful()) {
+                        // include body in error so callers can display server messages
+                        callback.onError(new IOException("HTTP " + response.code() + ": " + body));
+                        return;
+                    }
 
                     T obj = gson.fromJson(body, responseClass);
                     callback.onSuccess(obj);
@@ -118,14 +119,16 @@ public class RestClient {
             @Override
             public void onResponse(Call call, Response response) throws IOException {
                 try {
-                    if (!response.isSuccessful()) {
-                        callback.onError(new IOException("HTTP " + response.code() + ": " + response.message()));
-                        return;
-                    }
                     String respBody = response.body() != null ? response.body().string() : "";
 
                     // Debug log the response body
                     Log.d("RestClient", "POST " + buildUrl(path) + " -> " + respBody);
+
+                    if (!response.isSuccessful()) {
+                        // include body in error so callers can display server messages (400/401 bodies)
+                        callback.onError(new IOException("HTTP " + response.code() + ": " + respBody));
+                        return;
+                    }
 
                     T obj = gson.fromJson(respBody, responseClass);
                     callback.onSuccess(obj);
