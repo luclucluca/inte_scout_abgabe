@@ -1,5 +1,7 @@
 package com.example.intescout.network;
 
+import android.util.Log;
+
 import com.google.gson.Gson;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -78,9 +80,14 @@ public class RestClient {
                     }
 
                     String body = response.body() != null ? response.body().string() : "";
+
+                    // Debug log the response body to help troubleshooting parsing issues
+                    Log.d("RestClient", "GET " + buildUrl(path) + " -> " + body);
+
                     T obj = gson.fromJson(body, responseClass);
                     callback.onSuccess(obj);
                 } catch (Exception ex) {
+                    Log.e("RestClient", "Error parsing response for " + buildUrl(path) + ": " + ex.getMessage(), ex);
                     callback.onError(ex);
                 } finally {
                     response.close();
@@ -116,9 +123,14 @@ public class RestClient {
                         return;
                     }
                     String respBody = response.body() != null ? response.body().string() : "";
+
+                    // Debug log the response body
+                    Log.d("RestClient", "POST " + buildUrl(path) + " -> " + respBody);
+
                     T obj = gson.fromJson(respBody, responseClass);
                     callback.onSuccess(obj);
                 } catch (Exception ex) {
+                    Log.e("RestClient", "Error parsing response for " + buildUrl(path) + ": " + ex.getMessage(), ex);
                     callback.onError(ex);
                 } finally {
                     response.close();

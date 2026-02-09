@@ -3,12 +3,14 @@ package com.example.intescout.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageButton;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.intescout.R;
+import com.example.intescout.network.dto.Author;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,15 +41,47 @@ public class ResultActivity extends AppCompatActivity {
         // If search results were passed in the intent, use them. Otherwise fall back to dummy data.
         Object extra = getIntent() != null ? getIntent().getSerializableExtra("results") : null;
         if (extra instanceof ArrayList) {
-            try {
-                @SuppressWarnings("unchecked")
-                ArrayList<Person> passed = (ArrayList<Person>) extra;
+            ArrayList<?> raw = (ArrayList<?>) extra;
+            // handle different inner types (Person from app or Author from network)
+            if (!raw.isEmpty()) {
+                Object first = raw.get(0);
+                try {
+                    resultItems.clear();
+                    if (first instanceof Person) {
+                        @SuppressWarnings("unchecked")
+                        ArrayList<Person> passed = (ArrayList<Person>) raw;
+                        resultItems.addAll(passed);
+                    } else if (first instanceof Author) {
+                        for (Object o : raw) {
+                            Author a = (Author) o;
+                            Person p = new Person();
+                            p.id = a.id;
+                            p.name = a.name;
+                            p.born = a.born;
+                            p.died = a.died;
+                            p.citizenship = a.citizenship;
+                            p.education = a.education;
+                            p.knownFor = a.knownFor;
+                            p.fields = a.fields;
+                            resultItems.add(p);
+                        }
+                    } else {
+                        // unknown element type; fallback
+                        loadDummyResults();
+                        return;
+                    }
+
+                    adapter.notifyDataSetChanged();
+                    Toast.makeText(this, "Showing " + resultItems.size() + " result(s)", Toast.LENGTH_SHORT).show();
+                } catch (ClassCastException e) {
+                    // fallback to dummy
+                    loadDummyResults();
+                }
+            } else {
+                // empty list
                 resultItems.clear();
-                resultItems.addAll(passed);
                 adapter.notifyDataSetChanged();
-            } catch (ClassCastException e) {
-                // fallback to dummy
-                loadDummyResults();
+                Toast.makeText(this, "No results", Toast.LENGTH_SHORT).show();
             }
         } else {
             loadDummyResults();
