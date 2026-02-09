@@ -36,7 +36,22 @@ public class ResultActivity extends AppCompatActivity {
         ImageButton searchButton = findViewById(R.id.searchButton);
         searchButton.setOnClickListener(v -> loadDummyResults());
 
-        loadDummyResults();
+        // If search results were passed in the intent, use them. Otherwise fall back to dummy data.
+        Object extra = getIntent() != null ? getIntent().getSerializableExtra("results") : null;
+        if (extra instanceof ArrayList) {
+            try {
+                @SuppressWarnings("unchecked")
+                ArrayList<Person> passed = (ArrayList<Person>) extra;
+                resultItems.clear();
+                resultItems.addAll(passed);
+                adapter.notifyDataSetChanged();
+            } catch (ClassCastException e) {
+                // fallback to dummy
+                loadDummyResults();
+            }
+        } else {
+            loadDummyResults();
+        }
     }
 
     private void loadDummyResults() {

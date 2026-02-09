@@ -85,9 +85,24 @@ public class SearchActivity extends AppCompatActivity {
 
                         ArrayList<Author> list = new ArrayList<>(Arrays.asList(result.results));
 
+                        // Map network Author -> app Person model
+                        ArrayList<Person> persons = new ArrayList<>();
+                        for (Author a : list) {
+                            Person p = new Person();
+                            p.id = a.id; // add id to Person model later if necessary
+                            p.name = a.name;
+                            p.born = a.born;
+                            p.died = a.died;
+                            p.citizenship = a.citizenship;
+                            p.education = a.education;
+                            p.knownFor = a.knownFor;
+                            p.fields = a.fields;
+                            persons.add(p);
+                        }
+
                         Intent intent = new Intent(SearchActivity.this, ResultActivity.class);
-                        // pass results as a Serializable ArrayList
-                        intent.putExtra("results", list);
+                        // pass results as a Serializable ArrayList<Person>
+                        intent.putExtra("results", persons);
                         intent.putExtra("query", result.query);
                         intent.putExtra("count", result.count);
 
