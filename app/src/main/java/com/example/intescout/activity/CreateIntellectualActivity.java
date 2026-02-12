@@ -1,5 +1,6 @@
 package com.example.intescout.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -16,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.intescout.R;
+import com.example.intescout.network.dto.Author;
 
 public class CreateIntellectualActivity extends AppCompatActivity {
 
@@ -60,6 +62,36 @@ public class CreateIntellectualActivity extends AppCompatActivity {
                 R.array.intellectual_types, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         typeSpinner.setAdapter(adapter);
+
+        // If an Author object was passed, prefill fields for editing
+        Intent intent = getIntent();
+        if (intent != null) {
+            Object extra = intent.getSerializableExtra("author");
+            if (extra instanceof Author) {
+                Author a = (Author) extra;
+                // try to split name into first/last
+                if (a.name != null && !a.name.isEmpty()) {
+                    String[] parts = a.name.split(" ");
+                    if (parts.length == 1) {
+                        firstNameEditText.setText(parts[0]);
+                    } else if (parts.length >= 2) {
+                        firstNameEditText.setText(parts[0]);
+                        StringBuilder rest = new StringBuilder();
+                        for (int i = 1; i < parts.length; i++) {
+                            if (i > 1) rest.append(' ');
+                            rest.append(parts[i]);
+                        }
+                        lastNameEditText.setText(rest.toString());
+                    }
+                }
+
+                if (a.born != null) birthDateEditText.setText(a.born);
+                if (a.died != null) deathDateEditText.setText(a.died);
+                if (a.fields != null) fieldEditText.setText(a.fields);
+                if (a.knownFor != null) worksEditText.setText(a.knownFor);
+                if (a.education != null) notesEditText.setText(a.education);
+            }
+        }
 
         // Cancel button - go back to previous activity
         cancelButton.setOnClickListener(new View.OnClickListener() {

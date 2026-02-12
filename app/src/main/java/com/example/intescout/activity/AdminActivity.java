@@ -3,16 +3,27 @@ package com.example.intescout.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.intescout.R;
+import com.example.intescout.network.RestCallback;
+import com.example.intescout.network.RestClient;
+import com.example.intescout.network.dto.AdminUser;
+
+import okhttp3.Call;
 
 public class AdminActivity extends AppCompatActivity {
+
+    private AdminAdapter adapter;
+    private Call adminsCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,11 +36,50 @@ public class AdminActivity extends AppCompatActivity {
             return insets;
         });
 
+        // RecyclerView setup
+        RecyclerView recyclerView = findViewById(R.id.usersRecyclerView);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new AdminAdapter();
+        recyclerView.setAdapter(adapter);
+
         // Connect Create User button to CreateUserActivity
         Button createUserButton = findViewById(R.id.createUserButton);
         createUserButton.setOnClickListener(view -> {
             Intent intent = new Intent(AdminActivity.this, CreateUserActivity.class);
             startActivity(intent);
         });
+
+        // Load admins from API
+        loadAdmins();
+    }
+
+    private void loadAdmins() {
+        String path = "/admins";
+        adminsCall = RestClient.get().get(path, AdminUser[].class, new RestCallback<AdminUser[]>() {
+            @Override
+            public void onSuccess(AdminUser[] result) {
+                runOnUiThread(() -> {
+                    if (result == null) {
+                        Toast.makeText(AdminActivity.this, "No admins found", Toast.LENGTH_SHORT).show();
+                        adapter.setItems(null);
+                        return;
+                    }
+                    // convert array to list and update adapter
+                    java.util.List<AdminUser> list = java.util.Arrays.asList(result);
+                    adapter.setItems(list);
+                });
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                runOnUiThread(() -> Toast.makeText(AdminActivity.this, "Error loading admins: " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (adminsCall != null && !adminsCall.isCanceled()) adminsCall.cancel();
     }
 }
