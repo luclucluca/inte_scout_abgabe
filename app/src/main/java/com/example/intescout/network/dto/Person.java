@@ -1,9 +1,9 @@
-package com.example.intescout.activity;
+package com.example.intescout.network.dto;
 
 import java.io.Serializable;
 
 public class Person implements Serializable {
-    public int id; // server provides numeric id
+    public int id;
     public String name;
     public String born;
     public String died;

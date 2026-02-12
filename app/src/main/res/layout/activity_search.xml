@@ -8,6 +8,21 @@
     tools:context=".SearchActivity">
 
     <!-- User Profile Button (Top Right) -->
+
+    <ImageButton
+        android:id="@+id/logout"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="276dp"
+        android:background="@drawable/circle_button_background"
+        android:contentDescription="@string/settings"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        android:src="@android:drawable/ic_menu_set_as"
+        app:layout_constraintEnd_toStartOf="@+id/userProfileButton"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <ImageButton
         android:id="@+id/userProfileButton"
         android:layout_width="48dp"

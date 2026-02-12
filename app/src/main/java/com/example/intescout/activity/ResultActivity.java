@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.intescout.R;
 import com.example.intescout.network.dto.Author;
+import com.example.intescout.network.dto.Person;
 
 import java.util.ArrayList;
 import java.util.List;

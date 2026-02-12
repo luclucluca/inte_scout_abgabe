@@ -14,23 +14,23 @@
         android:theme="@style/Theme.InteScout"
         android:usesCleartextTraffic="true">
         <activity
-            android:name=".CreateIntellectualActivity"
+            android:name=".activity.CreateIntellectualActivity"
             android:exported="false" />
         <!-- Detail page — REQUIRED or clicking items will crash -->
         <activity
             android:name=".activity.DetailActivity"
             android:exported="false" />
         <activity
-            android:name=".BibliothekActivity"
+            android:name=".activity.BibliothekActivity"
             android:exported="false" />
         <activity
-            android:name=".CreateUserActivity"
+            android:name=".activity.CreateUserActivity"
             android:exported="false" /> <!-- Results screen -->
         <activity
             android:name=".activity.ResultActivity"
             android:exported="false" />
         <activity
-            android:name=".AdminActivity"
+            android:name=".activity.AdminActivity"
             android:exported="false" /> <!-- Search screen -->
         <activity
             android:name=".activity.SearchActivity"

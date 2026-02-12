@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.intescout.R;
+import com.example.intescout.network.dto.Person;
 
 public class DetailActivity extends AppCompatActivity {
 

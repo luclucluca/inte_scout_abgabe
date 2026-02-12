@@ -9,13 +9,12 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.intescout.AdminActivity;
-import com.example.intescout.BibliothekActivity;
 import com.example.intescout.R;
 import com.example.intescout.network.RestCallback;
 import com.example.intescout.network.RestClient;
 import com.example.intescout.network.dto.Author;
 import com.example.intescout.network.dto.AuthorSearchResponse;
+import com.example.intescout.network.dto.Person;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +28,7 @@ public class SearchActivity extends AppCompatActivity {
     private Call searchCall;
     private static final String PREFS = "inte_scout_prefs";
     private static final String PREF_IS_EMPLOYEE = "is_employee";
+    private static final String PREF_EMPLOYEE_USERNAME = "employee_username";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +44,7 @@ public class SearchActivity extends AppCompatActivity {
         // Initialize top-right buttons
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton userProfileButton = findViewById(R.id.userProfileButton);
+        ImageButton logoutButton = findViewById(R.id.logout);
 
         // Show these buttons only if an employee is logged in
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -55,6 +56,19 @@ public class SearchActivity extends AppCompatActivity {
             settingsButton.setVisibility(ImageButton.VISIBLE);
             userProfileButton.setVisibility(ImageButton.VISIBLE);
         }
+
+        // Logout button -> clear employee prefs and return to LoginActivity, clearing login fields
+        logoutButton.setOnClickListener(view -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_IS_EMPLOYEE, false).remove(PREF_EMPLOYEE_USERNAME).apply();
+
+            Intent intent = new Intent(SearchActivity.this, LoginActivity.class);
+            intent.putExtra("clear_fields", true);
+            // Bring existing LoginActivity to front (if present) and deliver intent to onNewIntent
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
 
         // Settings button -> AdminActivity
         settingsButton.setOnClickListener(view -> {

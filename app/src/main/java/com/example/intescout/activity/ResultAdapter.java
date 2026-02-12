@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.intescout.R;
+import com.example.intescout.network.dto.Person;
 
 import java.util.List;
 

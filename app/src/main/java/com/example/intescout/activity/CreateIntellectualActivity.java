@@ -1,4 +1,4 @@
-package com.example.intescout;
+package com.example.intescout.activity;
 
 import android.os.Bundle;
 import android.view.View;
@@ -14,6 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.example.intescout.R;
 
 public class CreateIntellectualActivity extends AppCompatActivity {
 

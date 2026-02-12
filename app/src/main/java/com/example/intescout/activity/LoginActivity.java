@@ -32,15 +32,27 @@ public class LoginActivity extends AppCompatActivity {
     private static final String PREF_IS_EMPLOYEE = "is_employee";
     private static final String PREF_EMPLOYEE_USERNAME = "employee_username";
 
+    // keep references to the login input fields so we can clear them when logging out
+    private EditText editText;
+    private EditText password;
+    private CheckBox employee;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_login);
         var button = (Button) findViewById(R.id.loginbutton);
-        var editText = (EditText) findViewById(R.id.userId);
-        var password = (EditText) findViewById(R.id.password);
-        var employee = (CheckBox) findViewById(R.id.employee);
+        editText = (EditText) findViewById(R.id.userId);
+        password = (EditText) findViewById(R.id.password);
+        employee = (CheckBox) findViewById(R.id.employee);
+
+        // If this activity was launched with clear_fields, clear the inputs
+        if (getIntent() != null && getIntent().getBooleanExtra("clear_fields", false)) {
+            editText.setText("");
+            password.setText("");
+            employee.setChecked(false);
+        }
 
         // Ensure password field is hidden when checkbox is not checked
         password.setVisibility(employee.isChecked() ? EditText.VISIBLE : EditText.GONE);
@@ -168,5 +180,16 @@ public class LoginActivity extends AppCompatActivity {
         super.onDestroy();
         if (studentCall != null && !studentCall.isCanceled()) studentCall.cancel();
         if (loginCall != null && !loginCall.isCanceled()) loginCall.cancel();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // If another activity requests clearing the login fields (logout), do so
+        if (intent != null && intent.getBooleanExtra("clear_fields", false)) {
+            if (editText != null) editText.setText("");
+            if (password != null) password.setText("");
+            if (employee != null) employee.setChecked(false);
+        }
     }
 }
