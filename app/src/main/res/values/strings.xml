@@ -7,7 +7,7 @@
     <string name="legi_id">Legi ID</string>
     <string name="enter_legi_id">Enter Legi ID</string>
     <string name="user_type">User Type</string>
-    <string name="regular_user">Regular User</string>
+    <string name="regular_user">Student</string>
     <string name="biblio_mitarbeitende">Bibliotheks Mitarbeitende</string>
     <string name="admin">Admin</string>
     <string name="password">Password</string>
@@ -30,6 +30,7 @@
 
     <!-- Create Intellectual Activity Strings -->
     <string name="create_new_intellectual">Create New Akademiker</string>
+    <string name="edit_intellectual">Edit Akademiker</string>
     <string name="first_name">First Name</string>
     <string name="enter_first_name">Enter first name</string>
     <string name="last_name">Last Name</string>
@@ -50,6 +51,7 @@
     <string name="notes">Notes</string>
     <string name="notes_hint">Additional information about this person</string>
     <string name="create_intellectual">Create Akademiker</string>
+    <string name="update_intellectual">Update Akademiker</string>
 
     <!-- Type options for spinner -->
     <string-array name="intellectual_types">

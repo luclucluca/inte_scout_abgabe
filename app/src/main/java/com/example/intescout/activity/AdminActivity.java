@@ -39,7 +39,11 @@ public class AdminActivity extends AppCompatActivity {
         // RecyclerView setup
         RecyclerView recyclerView = findViewById(R.id.usersRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new AdminAdapter();
+        adapter = new AdminAdapter(user -> {
+            Intent intent = new Intent(AdminActivity.this, CreateUserActivity.class);
+            intent.putExtra("user", user);
+            startActivity(intent);
+        });
         recyclerView.setAdapter(adapter);
 
         // Connect Create User button to CreateUserActivity

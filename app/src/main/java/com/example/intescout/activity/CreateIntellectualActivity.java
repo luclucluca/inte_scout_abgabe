@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -21,6 +22,7 @@ import com.example.intescout.network.dto.Author;
 
 public class CreateIntellectualActivity extends AppCompatActivity {
 
+    private TextView titleTextView;
     private EditText firstNameEditText;
     private EditText lastNameEditText;
     private RadioGroup genderRadioGroup;
@@ -32,6 +34,7 @@ public class CreateIntellectualActivity extends AppCompatActivity {
     private EditText notesEditText;
     private Button cancelButton;
     private Button createButton;
+    private boolean isEditing = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +48,7 @@ public class CreateIntellectualActivity extends AppCompatActivity {
         });
 
         // Initialize views
+        titleTextView = findViewById(R.id.titleTextView);
         firstNameEditText = findViewById(R.id.firstNameEditText);
         lastNameEditText = findViewById(R.id.lastNameEditText);
         genderRadioGroup = findViewById(R.id.genderRadioGroup);
@@ -68,7 +72,12 @@ public class CreateIntellectualActivity extends AppCompatActivity {
         if (intent != null) {
             Object extra = intent.getSerializableExtra("author");
             if (extra instanceof Author) {
+                isEditing = true;
                 Author a = (Author) extra;
+                
+                titleTextView.setText(R.string.edit_intellectual);
+                createButton.setText(R.string.update_intellectual);
+
                 // try to split name into first/last
                 if (a.name != null && !a.name.isEmpty()) {
                     String[] parts = a.name.split(" ");
@@ -101,16 +110,16 @@ public class CreateIntellectualActivity extends AppCompatActivity {
             }
         });
 
-        // Create button - validate and create intellectual
+        // Create/Update button - validate and process
         createButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                createIntellectual();
+                processIntellectual();
             }
         });
     }
 
-    private void createIntellectual() {
+    private void processIntellectual() {
         String firstName = firstNameEditText.getText().toString().trim();
         String lastName = lastNameEditText.getText().toString().trim();
         String birthDate = birthDateEditText.getText().toString().trim();
@@ -160,9 +169,9 @@ public class CreateIntellectualActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO: Add your logic to save the intellectual to database/API
-        // For now, just show a success message
-        Toast.makeText(this, "Akademiker created: " + firstName + " " + lastName, Toast.LENGTH_SHORT).show();
+        // TODO: Add your logic to save/update the intellectual to database/API
+        String action = isEditing ? "updated" : "created";
+        Toast.makeText(this, "Akademiker " + action + ": " + firstName + " " + lastName, Toast.LENGTH_SHORT).show();
 
         // Go back to previous screen
         finish();

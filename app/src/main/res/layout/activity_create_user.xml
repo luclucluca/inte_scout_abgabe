@@ -78,7 +78,7 @@
             android:checked="true"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:text="Regular User"
+            android:text="Student"
             android:textSize="16sp" />
 
         <RadioButton

@@ -5,7 +5,9 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -15,9 +17,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.intescout.R;
+import com.example.intescout.network.dto.AdminUser;
 
 public class CreateUserActivity extends AppCompatActivity {
 
+    private TextView titleTextView;
     private EditText legiIdEditText;
     private RadioGroup userTypeRadioGroup;
     private LinearLayout passwordContainer;
@@ -25,6 +29,7 @@ public class CreateUserActivity extends AppCompatActivity {
     private EditText confirmPasswordEditText;
     private Button cancelButton;
     private Button createButton;
+    private boolean isEditing = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +43,7 @@ public class CreateUserActivity extends AppCompatActivity {
         });
 
         // Initialize views
+        titleTextView = findViewById(R.id.titleTextView);
         legiIdEditText = findViewById(R.id.legiIdEditText);
         userTypeRadioGroup = findViewById(R.id.userTypeRadioGroup);
         passwordContainer = findViewById(R.id.passwordContainer);
@@ -45,6 +51,24 @@ public class CreateUserActivity extends AppCompatActivity {
         confirmPasswordEditText = findViewById(R.id.confirmPasswordEditText);
         cancelButton = findViewById(R.id.cancelButton);
         createButton = findViewById(R.id.createButton);
+
+        Object extra = getIntent().getSerializableExtra("user");
+        if (extra instanceof AdminUser) {
+            isEditing = true;
+            AdminUser user = (AdminUser) extra;
+            
+            titleTextView.setText("Edit User");
+            createButton.setText("Update User");
+            legiIdEditText.setText(user.username);
+            
+            if (user.admin) {
+                ((RadioButton)findViewById(R.id.adminRadio)).setChecked(true);
+                passwordContainer.setVisibility(View.VISIBLE);
+            } else {
+                ((RadioButton)findViewById(R.id.regularUserRadio)).setChecked(true);
+                passwordContainer.setVisibility(View.GONE);
+            }
+        }
 
         // Set up RadioGroup listener to show/hide password fields
         userTypeRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -71,16 +95,16 @@ public class CreateUserActivity extends AppCompatActivity {
             }
         });
 
-        // Create button - validate and create user
+        // Create button - validate and process user
         createButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                createUser();
+                processUser();
             }
         });
     }
 
-    private void createUser() {
+    private void processUser() {
         String legiId = legiIdEditText.getText().toString().trim();
         int selectedTypeId = userTypeRadioGroup.getCheckedRadioButtonId();
 
@@ -130,15 +154,11 @@ public class CreateUserActivity extends AppCompatActivity {
                 confirmPasswordEditText.requestFocus();
                 return;
             }
-
-            // Password is valid - create user with password
-            // TODO: Add your user creation logic here
-            Toast.makeText(this, "User created: " + legiId + " (" + userType + ")", Toast.LENGTH_SHORT).show();
-        } else {
-            // No password required - create regular user
-            // TODO: Add your user creation logic here
-            Toast.makeText(this, "User created: " + legiId + " (" + userType + ")", Toast.LENGTH_SHORT).show();
         }
+
+        // TODO: logic save/update the user to database/API
+        String action = isEditing ? "updated" : "created";
+        Toast.makeText(this, "User " + action + ": " + legiId + " (" + userType + ")", Toast.LENGTH_SHORT).show();
 
         // Go back to previous screen
         finish();

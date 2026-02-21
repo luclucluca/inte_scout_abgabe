@@ -1,9 +1,11 @@
 package com.example.intescout.activity;
 
+import android.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -47,7 +49,25 @@ public class AuthorAdapter extends RecyclerView.Adapter<AuthorAdapter.ViewHolder
         String subtitle = (a.born != null ? a.born : "") + (a.died != null ? " — " + a.died : "") +
                 (a.fields != null && !a.fields.isEmpty() ? " | " + a.fields : "");
         holder.subtitle.setText(subtitle);
+
         holder.itemView.setOnClickListener(v -> listener.onItemClick(a));
+
+        holder.deleteButton.setOnClickListener(v -> {
+            new AlertDialog.Builder(v.getContext())
+                    .setTitle("Delete " + a.name)
+                    .setMessage("Do you really want to delete " + a.name + "?")
+                    .setPositiveButton("Yes", (dialog, which) -> {
+                        // TODO: API call to delete the author
+
+                        Toast.makeText(v.getContext(), a.name + " was deleted", Toast.LENGTH_SHORT).show();
+
+                        // TODO: fix probably, replace with reloading data from api
+                        items.remove(position);
+                        notifyItemRemoved(position);
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
+        });
     }
 
     @Override
@@ -58,12 +78,13 @@ public class AuthorAdapter extends RecyclerView.Adapter<AuthorAdapter.ViewHolder
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView name;
         TextView subtitle;
+        TextView deleteButton;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.authorName);
             subtitle = itemView.findViewById(R.id.authorSubtitle);
+            deleteButton = itemView.findViewById(R.id.deleteButton);
         }
     }
 }
-
