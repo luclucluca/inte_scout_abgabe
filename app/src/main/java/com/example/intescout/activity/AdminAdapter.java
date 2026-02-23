@@ -11,10 +11,14 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.intescout.R;
+import com.example.intescout.network.RestCallback;
+import com.example.intescout.network.UserRepository;
 import com.example.intescout.network.dto.AdminUser;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import okhttp3.Call;
 
 public class AdminAdapter extends RecyclerView.Adapter<AdminAdapter.ViewHolder> {
 
@@ -59,13 +63,31 @@ public class AdminAdapter extends RecyclerView.Adapter<AdminAdapter.ViewHolder> 
                     .setTitle("Delete " + u.username)
                     .setMessage("Do you really want to delete " + u.username + "?")
                     .setPositiveButton("Yes", (dialog, which) -> {
-                        // TODO: Actual API call to delete the user
+                        // Call API to delete the user via UserRepository
+                        Toast.makeText(v.getContext(), "Deleting " + u.username + "...", Toast.LENGTH_SHORT).show();
 
-                        Toast.makeText(v.getContext(), u.username + " was deleted", Toast.LENGTH_SHORT).show();
+                        Call call = UserRepository.deleteAdmin(u.username, new RestCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                // run on UI thread using view's context
+                                v.post(() -> {
+                                    Toast.makeText(v.getContext(), u.username + " was deleted", Toast.LENGTH_SHORT).show();
+                                    // remove item and notify adapter
+                                    int pos = holder.getAdapterPosition();
+                                    if (pos >= 0 && pos < items.size()) {
+                                        items.remove(pos);
+                                        notifyItemRemoved(pos);
+                                    }
+                                });
+                            }
 
-                        // TODO: fix, replace with reloading data from api
-                        items.remove(position);
-                        notifyItemRemoved(position);
+                            @Override
+                            public void onError(Throwable t) {
+                                v.post(() -> Toast.makeText(v.getContext(), "Error deleting " + u.username + ": " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show());
+                            }
+                        });
+
+                        // Optional: store/handle call reference if you want to cancel later
                     })
                     .setNegativeButton("No", null)
                     .show();

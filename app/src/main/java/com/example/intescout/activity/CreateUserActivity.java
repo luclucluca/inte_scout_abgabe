@@ -17,7 +17,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.intescout.R;
+import com.example.intescout.network.RestCallback;
+import com.example.intescout.network.UserRepository;
 import com.example.intescout.network.dto.AdminUser;
+
+import okhttp3.Call;
 
 public class CreateUserActivity extends AppCompatActivity {
 
@@ -30,6 +34,8 @@ public class CreateUserActivity extends AppCompatActivity {
     private Button cancelButton;
     private Button createButton;
     private boolean isEditing = false;
+    private AdminUser editingUser;
+    private Call inFlightCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,11 +62,12 @@ public class CreateUserActivity extends AppCompatActivity {
         if (extra instanceof AdminUser) {
             isEditing = true;
             AdminUser user = (AdminUser) extra;
-            
+            editingUser = user;
+
             titleTextView.setText("Edit User");
             createButton.setText("Update User");
             legiIdEditText.setText(user.username);
-            
+
             if (user.admin) {
                 ((RadioButton)findViewById(R.id.adminRadio)).setChecked(true);
                 passwordContainer.setVisibility(View.VISIBLE);
@@ -116,16 +123,16 @@ public class CreateUserActivity extends AppCompatActivity {
         }
 
         // Determine user type
-        String userType;
+        boolean isAdmin = false;
         boolean requiresPassword = false;
 
         if (selectedTypeId == R.id.regularUserRadio) {
-            userType = "Regular User";
+            isAdmin = false;
         } else if (selectedTypeId == R.id.biblioMitarbeitendeRadio) {
-            userType = "Bibliotheks Mitarbeitende";
+            isAdmin = false;
             requiresPassword = true;
         } else if (selectedTypeId == R.id.adminRadio) {
-            userType = "Admin";
+            isAdmin = true;
             requiresPassword = true;
         } else {
             Toast.makeText(this, "Please select a user type", Toast.LENGTH_SHORT).show();
@@ -156,11 +163,60 @@ public class CreateUserActivity extends AppCompatActivity {
             }
         }
 
-        // TODO: logic save/update the user to database/API
-        String action = isEditing ? "updated" : "created";
-        Toast.makeText(this, "User " + action + ": " + legiId + " (" + userType + ")", Toast.LENGTH_SHORT).show();
+        // Build AdminUser payload (note: password is not included in AdminUser DTO; adjust if backend expects it)
+        AdminUser payload = new AdminUser();
+        payload.username = legiId;
+        payload.admin = isAdmin;
 
-        // Go back to previous screen
-        finish();
+        // Call API
+        createButton.setEnabled(false);
+        String action = isEditing ? "Updating" : "Creating";
+        Toast.makeText(this, action + " user...", Toast.LENGTH_SHORT).show();
+
+        if (isEditing && editingUser != null) {
+            inFlightCall = UserRepository.updateAdmin(editingUser.username, payload, new RestCallback<AdminUser>() {
+                @Override
+                public void onSuccess(AdminUser result) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(CreateUserActivity.this, "User updated: " + result.username, Toast.LENGTH_SHORT).show();
+                        setResult(RESULT_OK);
+                        finish();
+                    });
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    runOnUiThread(() -> {
+                        createButton.setEnabled(true);
+                        Toast.makeText(CreateUserActivity.this, "Error updating user: " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        } else {
+            inFlightCall = UserRepository.createAdmin(payload, new RestCallback<AdminUser>() {
+                @Override
+                public void onSuccess(AdminUser result) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(CreateUserActivity.this, "User created: " + result.username, Toast.LENGTH_SHORT).show();
+                        setResult(RESULT_OK);
+                        finish();
+                    });
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    runOnUiThread(() -> {
+                        createButton.setEnabled(true);
+                        Toast.makeText(CreateUserActivity.this, "Error creating user: " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (inFlightCall != null && !inFlightCall.isCanceled()) inFlightCall.cancel();
     }
 }

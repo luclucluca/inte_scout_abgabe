@@ -1,0 +1,319 @@
+openapi: 3.0.3
+info:
+  title: InteScout API (frontend-driven spec)
+  version: "1.0.0"
+  description: |
+    OpenAPI specification created from the frontend code in the InteScout Android app.
+    This documents the endpoints the frontend currently calls so backend implementers
+    can build a compatible API. The frontend was implemented first so some fields
+    (e.g. password handling) are modeled conservatively — confirm exact backend
+    expectations with the frontend owner.
+servers:
+  - url: http://10.0.2.2:3000
+    description: Android emulator host (used in RestClient.init in the app)
+  - url: http://localhost:3000
+    description: Localhost (developer machine)
+
+paths:
+  /login:
+    post:
+      summary: Authenticate employee/admin
+      description: |
+        Login endpoint used by the app in admin mode. Expects username + password,
+        returns a LoginResponse with a nested user object and a success flag.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: "alice"
+              password: "secret"
+      responses:
+        '200':
+          description: Login result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                success: true
+                user:
+                  username: "alice"
+
+  /students/{id}/exists:
+    get:
+      summary: Check whether a student exists
+      description: |
+        The app queries this endpoint to determine if a student (by Legi/ID)
+        exists. The frontend expects a JSON object with `id` and `exists` boolean.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Student Legi ID (url-encoded by the app)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Existence check result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentExists'
+              example:
+                id: "S20230001"
+                exists: true
+
+  /authors:
+    get:
+      summary: List authors
+      description: Returns an array of authors used by the library screens.
+      responses:
+        '200':
+          description: Array of authors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Author'
+              example:
+                - id: 1
+                  name: "Albert Einstein"
+                  born: "1879"
+                  died: "1955"
+                  citizenship: "German, Swiss, American"
+                  education: "ETH Zürich"
+                  knownFor: "Theory of relativity"
+                  fields: "Physics"
+
+  /authors/search:
+    get:
+      summary: Search authors by name
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: Partial or full author name to search
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Author search response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorSearchResponse'
+              example:
+                query: "einstein"
+                count: 1
+                results:
+                  - id: 1
+                    name: "Albert Einstein"
+                    born: "1879"
+                    died: "1955"
+                    citizenship: "German, Swiss, American"
+                    education: "ETH Zürich"
+                    knownFor: "Theory of relativity"
+                    fields: "Physics"
+
+  /authors/{id}:
+    delete:
+      summary: Delete an author
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Author deleted (no content)
+        '404':
+          description: Author not found
+
+  /admins:
+    get:
+      summary: List admin users
+      description: Returns a list of admin users (frontend treats this as admins collection).
+      responses:
+        '200':
+          description: Array of admin users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminUser'
+              example:
+                - username: "alice"
+                  admin: true
+                - username: "bob"
+                  admin: false
+
+    post:
+      summary: Create a user (admin or staff)
+      description: Create a user. The frontend currently sends an AdminUser payload
+        (username + admin flag). If backend requires password, update schema accordingly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUser'
+            example:
+              username: "newuser"
+              admin: false
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: URL of the created user
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+
+  /admins/{username}:
+    put:
+      summary: Update an existing user
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username (used as path id in current frontend)
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUser'
+            example:
+              username: "alice"
+              admin: true
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+
+    delete:
+      summary: Delete a user
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: User deleted
+        '404':
+          description: User not found
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        user:
+          type: object
+          properties:
+            username:
+              type: string
+      required:
+        - success
+
+    StudentExists:
+      type: object
+      properties:
+        id:
+          type: string
+        exists:
+          type: boolean
+      required:
+        - id
+        - exists
+
+    AdminUser:
+      type: object
+      properties:
+        username:
+          type: string
+        admin:
+          type: boolean
+      required:
+        - username
+        - admin
+
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        born:
+          type: string
+        died:
+          type: string
+        citizenship:
+          type: string
+        education:
+          type: string
+        knownFor:
+          type: string
+        fields:
+          type: string
+      required:
+        - id
+        - name
+
+    AuthorSearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Author'
+      required:
+        - query
+        - count
+        - results
+
+security: []
+
+# Notes:
+# - The frontend currently uses username as path id for admin endpoints; consider using
+#   numeric/UUID ids for stability if usernames can change. If you'd like I can produce
+#   a second version of the spec using /users instead of /admins and include role-based
+#   filtering.
+# - If backend requires password on create/update, add a CreateUserRequest schema with
+#   a password field and update the create/update endpoints accordingly.
+
