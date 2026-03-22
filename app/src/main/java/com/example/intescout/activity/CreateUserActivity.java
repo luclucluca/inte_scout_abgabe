@@ -195,6 +195,25 @@ public class CreateUserActivity extends AppCompatActivity {
                     });
                 }
             });
+        } else if (selectedTypeId == R.id.regularUserRadio) {
+            inFlightCall = UserRepository.createStudent(legiId, new RestCallback<Void>() {
+                @Override
+                public void onSuccess(Void result) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(CreateUserActivity.this, "User created: " + legiId, Toast.LENGTH_SHORT).show();
+                        setResult(RESULT_OK);
+                        finish();
+                    });
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    runOnUiThread(() -> {
+                        createButton.setEnabled(true);
+                        Toast.makeText(CreateUserActivity.this, "Error creating user: " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
         } else {
             inFlightCall = UserRepository.createAdmin(payload, new RestCallback<AdminUser>() {
                 @Override
