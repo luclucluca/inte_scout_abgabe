@@ -10,6 +10,7 @@ import okhttp3.Call;
 public class UserRepository {
 
     private static final String ADMINS_PATH = "/admins";
+    private static final String STUDENTS_PATH = "/students";
 
     public static Call listAdmins(RestCallback<AdminUser[]> callback) {
         return RestClient.get().get(ADMINS_PATH, AdminUser[].class, callback);
@@ -28,5 +29,19 @@ public class UserRepository {
     public static Call updateAdmin(String username, AdminUser user, RestCallback<AdminUser> callback) {
         String path = ADMINS_PATH + "/" + username;
         return RestClient.get().put(path, user, AdminUser.class, callback);
+    }
+
+    public static Call listStudents(RestCallback<String[]> callback) {
+        return RestClient.get().get(STUDENTS_PATH, String[].class, callback);
+    }
+
+    public static Call createStudent(String studentId, RestCallback<Void> callback) {
+        String path = STUDENTS_PATH + "/" + studentId;
+        return RestClient.get().post(path, null, Void.class, callback);
+    }
+
+    public static Call deleteStudent(String studentId, RestCallback<Void> callback) {
+        String path = STUDENTS_PATH + "/" + studentId;
+        return RestClient.get().delete(path, callback);
     }
 }
