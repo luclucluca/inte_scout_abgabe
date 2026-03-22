@@ -167,6 +167,9 @@ public class CreateUserActivity extends AppCompatActivity {
         AdminUser payload = new AdminUser();
         payload.username = legiId;
         payload.admin = isAdmin;
+        if (requiresPassword) {
+            payload.password = passwordEditText.getText().toString();
+        }
 
         // Call API
         createButton.setEnabled(false);
