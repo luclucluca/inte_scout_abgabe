@@ -3,6 +3,7 @@ package com.example.intescout.activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -61,7 +62,7 @@ public class LoginActivity extends AppCompatActivity {
             clearFields();
         }
 
-        RestClient.init("http://10.0.2.2:3000");
+        RestClient.init("https://ripe-views-marry.loca.lt");
 
         loginButton.setOnClickListener(view -> handleLogin());
     }
@@ -148,7 +149,10 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onError(Throwable t) {
-                runOnUiThread(() -> Toast.makeText(LoginActivity.this, "Error: " + t.getMessage(), Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> {
+                    Log.e("RestClient", "Connection error", t);  // add this
+                    Toast.makeText(LoginActivity.this, "Error: " + t.getClass().getSimpleName() + " - " + t.getMessage(), Toast.LENGTH_LONG).show();
+                });
             }
         });
     }

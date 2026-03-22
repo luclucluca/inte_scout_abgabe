@@ -68,7 +68,7 @@ public class ResultActivity extends AppCompatActivity {
                         }
                     } else {
                         // unknown element type; fallback
-                        loadDummyResults();
+                        //loadDummyResults();
                         return;
                     }
 
@@ -84,8 +84,6 @@ public class ResultActivity extends AppCompatActivity {
                 adapter.notifyDataSetChanged();
                 Toast.makeText(this, "No results", Toast.LENGTH_SHORT).show();
             }
-        } else {
-            loadDummyResults();
         }
     }
 

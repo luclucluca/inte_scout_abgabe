@@ -13,9 +13,6 @@ import okhttp3.Response;
 
 import java.io.IOException;
 
-/**
- * Minimal RestClient singleton with simple GET/POST helpers using OkHttp + Gson.
- */
 public class RestClient {
     private static RestClient instance;
     private final OkHttpClient client;
@@ -32,20 +29,12 @@ public class RestClient {
         this.client = new OkHttpClient();
         this.gson = new Gson();
     }
-
-    /**
-     * Initialize the singleton with the API base URL. Call once at app startup.
-     */
     public static synchronized void init(String baseUrl) {
         if (instance == null) {
             instance = new RestClient(baseUrl);
         }
     }
 
-    /**
-     * Get the initialized RestClient instance.
-     * @throws IllegalStateException if init(...) was not called first.
-     */
     public static RestClient get() {
         if (instance == null) {
             throw new IllegalStateException("RestClient not initialized. Call RestClient.init(baseUrl) first.");
@@ -61,7 +50,6 @@ public class RestClient {
         return baseUrl;
     }
 
-    // Simple GET that parses JSON into given class (T can be an array type like Student[])
     public <T> Call get(String path, Class<T> responseClass, RestCallback<T> callback) {
         String url = buildUrl(path);
         if (VERBOSE_LOG) Log.d(TAG, "GET request -> " + url);
