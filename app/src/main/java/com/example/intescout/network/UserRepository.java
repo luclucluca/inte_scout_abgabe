@@ -1,6 +1,9 @@
 package com.example.intescout.network;
 
 import com.example.intescout.network.dto.AdminUser;
+import com.example.intescout.network.dto.Author;
+import com.example.intescout.network.dto.CreateAuthorRequest;
+import com.example.intescout.network.dto.Student;
 
 import okhttp3.Call;
 
@@ -31,13 +34,19 @@ public class UserRepository {
         return RestClient.get().put(path, user, AdminUser.class, callback);
     }
 
-    public static Call listStudents(RestCallback<String[]> callback) {
-        return RestClient.get().get(STUDENTS_PATH, String[].class, callback);
+    public static Call listStudents(RestCallback<Student[]> callback) {
+        return RestClient.get().get(STUDENTS_PATH, Student[].class, callback);
     }
 
     public static Call createStudent(String studentId, RestCallback<Void> callback) {
         String path = STUDENTS_PATH + "/" + studentId;
-        return RestClient.get().post(path, null, Void.class, callback);
+        return RestClient.get().post(path, new Object(), Void.class, callback);
+    }
+
+    private static final String AUTHORS_PATH = "/authors";
+
+    public static Call createAuthor(CreateAuthorRequest request, RestCallback<Author> callback) {
+        return RestClient.get().post(AUTHORS_PATH, request, Author.class, callback);
     }
 
     public static Call deleteStudent(String studentId, RestCallback<Void> callback) {

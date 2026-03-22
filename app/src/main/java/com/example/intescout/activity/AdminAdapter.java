@@ -14,6 +14,7 @@ import com.example.intescout.R;
 import com.example.intescout.network.RestCallback;
 import com.example.intescout.network.UserRepository;
 import com.example.intescout.network.dto.AdminUser;
+import com.example.intescout.network.dto.Student;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ import okhttp3.Call;
 public class AdminAdapter extends RecyclerView.Adapter<AdminAdapter.ViewHolder> {
 
     private final List<AdminUser> items = new ArrayList<>();
+    private final List<Student> students = new ArrayList<>();
     private final OnUserClickListener listener;
 
     public interface OnUserClickListener {
@@ -39,6 +41,12 @@ public class AdminAdapter extends RecyclerView.Adapter<AdminAdapter.ViewHolder> 
         notifyDataSetChanged();
     }
 
+    public void setStudents(List<Student> studentList) {
+        students.clear();
+        if (studentList != null) students.addAll(studentList);
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -48,55 +56,89 @@ public class AdminAdapter extends RecyclerView.Adapter<AdminAdapter.ViewHolder> 
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        AdminUser u = items.get(position);
-        holder.usernameText.setText(u.username != null ? u.username : "(unknown)");
-        holder.adminBadge.setVisibility(u.admin ? View.VISIBLE : View.GONE);
+        if (position < items.size()) {
+            AdminUser u = items.get(position);
+            holder.usernameText.setText(u.username != null ? u.username : "(unknown)");
+            holder.adminBadge.setVisibility(u.admin ? View.VISIBLE : View.GONE);
 
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onUserClick(u);
-            }
-        });
+            holder.itemView.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onUserClick(u);
+                }
+            });
 
-        holder.deleteButton.setOnClickListener(v -> {
-            new AlertDialog.Builder(v.getContext())
-                    .setTitle("Delete " + u.username)
-                    .setMessage("Do you really want to delete " + u.username + "?")
-                    .setPositiveButton("Yes", (dialog, which) -> {
-                        // Call API to delete the user via UserRepository
-                        Toast.makeText(v.getContext(), "Deleting " + u.username + "...", Toast.LENGTH_SHORT).show();
+            holder.deleteButton.setOnClickListener(v -> {
+                new AlertDialog.Builder(v.getContext())
+                        .setTitle("Delete " + u.username)
+                        .setMessage("Do you really want to delete " + u.username + "?")
+                        .setPositiveButton("Yes", (dialog, which) -> {
+                            Toast.makeText(v.getContext(), "Deleting " + u.username + "...", Toast.LENGTH_SHORT).show();
 
-                        Call call = UserRepository.deleteAdmin(u.username, new RestCallback<Void>() {
-                            @Override
-                            public void onSuccess(Void result) {
-                                // run on UI thread using view's context
-                                v.post(() -> {
-                                    Toast.makeText(v.getContext(), u.username + " was deleted", Toast.LENGTH_SHORT).show();
-                                    // remove item and notify adapter
-                                    int pos = holder.getAdapterPosition();
-                                    if (pos >= 0 && pos < items.size()) {
-                                        items.remove(pos);
-                                        notifyItemRemoved(pos);
-                                    }
-                                });
-                            }
+                            Call call = UserRepository.deleteAdmin(u.username, new RestCallback<Void>() {
+                                @Override
+                                public void onSuccess(Void result) {
+                                    v.post(() -> {
+                                        Toast.makeText(v.getContext(), u.username + " was deleted", Toast.LENGTH_SHORT).show();
+                                        int pos = holder.getAdapterPosition();
+                                        if (pos >= 0 && pos < items.size()) {
+                                            items.remove(pos);
+                                            notifyItemRemoved(pos);
+                                        }
+                                    });
+                                }
 
-                            @Override
-                            public void onError(Throwable t) {
-                                v.post(() -> Toast.makeText(v.getContext(), "Error deleting " + u.username + ": " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show());
-                            }
-                        });
+                                @Override
+                                public void onError(Throwable t) {
+                                    v.post(() -> Toast.makeText(v.getContext(), "Error deleting " + u.username + ": " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show());
+                                }
+                            });
+                        })
+                        .setNegativeButton("No", null)
+                        .show();
+            });
+        } else {
+            Student student = students.get(position - items.size());
+            String studentId = student.id;
+            holder.usernameText.setText(studentId);
+            holder.adminBadge.setVisibility(View.GONE);
 
-                        // Optional: store/handle call reference if you want to cancel later
-                    })
-                    .setNegativeButton("No", null)
-                    .show();
-        });
+            holder.itemView.setOnClickListener(null);
+
+            holder.deleteButton.setOnClickListener(v -> {
+                new AlertDialog.Builder(v.getContext())
+                        .setTitle("Delete " + studentId)
+                        .setMessage("Do you really want to delete " + studentId + "?")
+                        .setPositiveButton("Yes", (dialog, which) -> {
+                            Toast.makeText(v.getContext(), "Deleting " + studentId + "...", Toast.LENGTH_SHORT).show();
+
+                            Call call = UserRepository.deleteStudent(studentId, new RestCallback<Void>() {
+                                @Override
+                                public void onSuccess(Void result) {
+                                    v.post(() -> {
+                                        Toast.makeText(v.getContext(), studentId + " was deleted", Toast.LENGTH_SHORT).show();
+                                        int pos = holder.getAdapterPosition() - items.size();
+                                        if (pos >= 0 && pos < students.size()) {
+                                            students.remove(pos);
+                                            notifyItemRemoved(holder.getAdapterPosition());
+                                        }
+                                    });
+                                }
+
+                                @Override
+                                public void onError(Throwable t) {
+                                    v.post(() -> Toast.makeText(v.getContext(), "Error deleting " + studentId + ": " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show());
+                                }
+                            });
+                        })
+                        .setNegativeButton("No", null)
+                        .show();
+            });
+        }
     }
 
     @Override
     public int getItemCount() {
-        return items.size();
+        return items.size() + students.size();
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

@@ -16,7 +16,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.intescout.R;
 import com.example.intescout.network.RestCallback;
 import com.example.intescout.network.RestClient;
+import com.example.intescout.network.UserRepository;
 import com.example.intescout.network.dto.AdminUser;
+import com.example.intescout.network.dto.Student;
 
 import okhttp3.Call;
 
@@ -24,6 +26,7 @@ public class AdminActivity extends AppCompatActivity {
 
     private AdminAdapter adapter;
     private Call adminsCall;
+    private Call studentsCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,8 +56,9 @@ public class AdminActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Load admins from API
+        // Load admins and students from API
         loadAdmins();
+        loadStudents();
     }
 
     private void loadAdmins() {
@@ -81,9 +85,27 @@ public class AdminActivity extends AppCompatActivity {
         });
     }
 
+    private void loadStudents() {
+        studentsCall = UserRepository.listStudents(new RestCallback<Student[]>() {
+            @Override
+            public void onSuccess(Student[] result) {
+                runOnUiThread(() -> {
+                    java.util.List<Student> list = result != null ? java.util.Arrays.asList(result) : null;
+                    adapter.setStudents(list);
+                });
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                runOnUiThread(() -> Toast.makeText(AdminActivity.this, "Error loading students: " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         if (adminsCall != null && !adminsCall.isCanceled()) adminsCall.cancel();
+        if (studentsCall != null && !studentsCall.isCanceled()) studentsCall.cancel();
     }
 }
