@@ -3,11 +3,8 @@ package com.example.intescout.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,23 +15,27 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.intescout.R;
+import com.example.intescout.network.RestCallback;
+import com.example.intescout.network.UserRepository;
 import com.example.intescout.network.dto.Author;
+import com.example.intescout.network.dto.CreateAuthorRequest;
+
+import okhttp3.Call;
 
 public class CreateIntellectualActivity extends AppCompatActivity {
 
     private TextView titleTextView;
     private EditText firstNameEditText;
     private EditText lastNameEditText;
-    private RadioGroup genderRadioGroup;
     private EditText birthDateEditText;
     private EditText deathDateEditText;
     private EditText fieldEditText;
-    private Spinner typeSpinner;
     private EditText worksEditText;
     private EditText notesEditText;
     private Button cancelButton;
     private Button createButton;
     private boolean isEditing = false;
+    private Call inFlightCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,21 +52,13 @@ public class CreateIntellectualActivity extends AppCompatActivity {
         titleTextView = findViewById(R.id.titleTextView);
         firstNameEditText = findViewById(R.id.firstNameEditText);
         lastNameEditText = findViewById(R.id.lastNameEditText);
-        genderRadioGroup = findViewById(R.id.genderRadioGroup);
         birthDateEditText = findViewById(R.id.birthDateEditText);
         deathDateEditText = findViewById(R.id.deathDateEditText);
         fieldEditText = findViewById(R.id.fieldEditText);
-        typeSpinner = findViewById(R.id.typeSpinner);
         worksEditText = findViewById(R.id.worksEditText);
         notesEditText = findViewById(R.id.notesEditText);
         cancelButton = findViewById(R.id.cancelButton);
         createButton = findViewById(R.id.createButton);
-
-        // Set up the spinner with intellectual types
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-                R.array.intellectual_types, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        typeSpinner.setAdapter(adapter);
 
         // If an Author object was passed, prefill fields for editing
         Intent intent = getIntent();
@@ -119,13 +112,18 @@ public class CreateIntellectualActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (inFlightCall != null && !inFlightCall.isCanceled()) inFlightCall.cancel();
+    }
+
     private void processIntellectual() {
         String firstName = firstNameEditText.getText().toString().trim();
         String lastName = lastNameEditText.getText().toString().trim();
         String birthDate = birthDateEditText.getText().toString().trim();
         String deathDate = deathDateEditText.getText().toString().trim();
         String field = fieldEditText.getText().toString().trim();
-        String type = typeSpinner.getSelectedItem().toString();
         String works = worksEditText.getText().toString().trim();
         String notes = notesEditText.getText().toString().trim();
 
@@ -142,21 +140,6 @@ public class CreateIntellectualActivity extends AppCompatActivity {
             return;
         }
 
-        int selectedGenderId = genderRadioGroup.getCheckedRadioButtonId();
-        if (selectedGenderId == -1) {
-            Toast.makeText(this, "Please select a gender", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String gender;
-        if (selectedGenderId == R.id.maleRadio) {
-            gender = "m";
-        } else if (selectedGenderId == R.id.femaleRadio) {
-            gender = "f";
-        } else {
-            gender = "d";
-        }
-
         if (birthDate.isEmpty()) {
             birthDateEditText.setError("Birth date is required");
             birthDateEditText.requestFocus();
@@ -169,11 +152,36 @@ public class CreateIntellectualActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO: Add your logic to save/update the intellectual to database/API
-        String action = isEditing ? "updated" : "created";
-        Toast.makeText(this, "Akademiker " + action + ": " + firstName + " " + lastName, Toast.LENGTH_SHORT).show();
+        String fullName = (firstName + " " + lastName).trim();
 
-        // Go back to previous screen
-        finish();
+        if (!isEditing) {
+            CreateAuthorRequest request = new CreateAuthorRequest();
+            request.name = fullName;
+            request.born = birthDate.isEmpty() ? null : birthDate;
+            request.died = deathDate.isEmpty() ? null : deathDate;
+            request.fields = field.isEmpty() ? null : field;
+            request.knownFor = works.isEmpty() ? null : works;
+            request.education = notes.isEmpty() ? null : notes;
+
+            createButton.setEnabled(false);
+            inFlightCall = UserRepository.createAuthor(request, new RestCallback<Author>() {
+                @Override
+                public void onSuccess(Author result) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(CreateIntellectualActivity.this, "Akademiker created: " + fullName, Toast.LENGTH_SHORT).show();
+                        setResult(RESULT_OK);
+                        finish();
+                    });
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    runOnUiThread(() -> {
+                        createButton.setEnabled(true);
+                        Toast.makeText(CreateIntellectualActivity.this, "Error creating Akademiker: " + (t == null ? "unknown" : t.getMessage()), Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        }
     }
 }

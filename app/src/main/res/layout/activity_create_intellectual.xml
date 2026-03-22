@@ -76,52 +76,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="8dp" />
 
-        <!-- Gender -->
-        <TextView
-            android:id="@+id/genderLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/gender"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintTop_toBottomOf="@+id/lastNameEditText"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_marginTop="16dp" />
-
-        <RadioGroup
-            android:id="@+id/genderRadioGroup"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            app:layout_constraintTop_toBottomOf="@+id/genderLabel"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="8dp">
-
-            <RadioButton
-                android:id="@+id/maleRadio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/male"
-                android:textSize="16sp"
-                android:layout_marginEnd="24dp" />
-
-            <RadioButton
-                android:id="@+id/femaleRadio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/female"
-                android:textSize="16sp"
-                android:layout_marginEnd="24dp" />
-
-            <RadioButton
-                android:id="@+id/diverseRadio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/diverse"
-                android:textSize="16sp" />
-        </RadioGroup>
-
         <!-- Birth Date -->
         <TextView
             android:id="@+id/birthDateLabel"
@@ -130,7 +84,7 @@
             android:text="@string/birth_date"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:layout_constraintTop_toBottomOf="@+id/genderRadioGroup"
+            app:layout_constraintTop_toBottomOf="@+id/lastNameEditText"
             app:layout_constraintStart_toStartOf="parent"
             android:layout_marginTop="16dp" />
 
@@ -197,30 +151,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="8dp" />
 
-        <!-- Type -->
-        <TextView
-            android:id="@+id/typeLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/type"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintTop_toBottomOf="@+id/fieldEditText"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_marginTop="16dp" />
-
-        <Spinner
-            android:id="@+id/typeSpinner"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_border"
-            android:padding="12dp"
-            android:minHeight="48dp"
-            app:layout_constraintTop_toBottomOf="@+id/typeLabel"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="8dp" />
-
         <!-- Works -->
         <TextView
             android:id="@+id/worksLabel"
@@ -229,7 +159,7 @@
             android:text="@string/works"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:layout_constraintTop_toBottomOf="@+id/typeSpinner"
+            app:layout_constraintTop_toBottomOf="@+id/fieldEditText"
             app:layout_constraintStart_toStartOf="parent"
             android:layout_marginTop="16dp" />
 

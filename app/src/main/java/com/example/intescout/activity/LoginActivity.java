@@ -62,7 +62,7 @@ public class LoginActivity extends AppCompatActivity {
             clearFields();
         }
 
-        RestClient.init("https://ripe-views-marry.loca.lt");
+        RestClient.init("https://caecal-troublously-cecil.ngrok-free.dev");
 
         loginButton.setOnClickListener(view -> handleLogin());
     }

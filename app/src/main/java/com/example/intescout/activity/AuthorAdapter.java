@@ -51,7 +51,8 @@ public class AuthorAdapter extends RecyclerView.Adapter<AuthorAdapter.ViewHolder
         Author a = items.get(position);
         holder.name.setText(a.name != null ? a.name : "(unknown)");
         String subtitle = (a.born != null ? a.born : "") + (a.died != null ? " — " + a.died : "") +
-                (a.fields != null && !a.fields.isEmpty() ? " | " + a.fields : "");
+                (a.fields != null && !a.fields.isEmpty() ? " | " + a.fields : "") +
+                (a.knownFor != null && !a.knownFor.isEmpty() ? " | " + a.knownFor : "");
         holder.subtitle.setText(subtitle);
 
         holder.itemView.setOnClickListener(v -> listener.onItemClick(a));
